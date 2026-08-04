@@ -10,12 +10,8 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
+      - name: Checkout Code
         uses: actions/checkout@v4
-
-      - name: Reset modified android build files
-        run: |
-          git checkout invoice_sms_manager/android/build.gradle || true
 
       - name: Set up Java JDK 17
         uses: actions/setup-java@v4
@@ -23,60 +19,14 @@ jobs:
           distribution: 'zulu'
           java-version: '17'
 
-      - name: Set up Latest Flutter Stable
+      - name: Set up Flutter Stable
         uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
 
-      - name: Create Gradle Wrapper (Gradle 8.4)
-        run: |
-          mkdir -p invoice_sms_manager/android/gradle/wrapper
-          cat << 'EOF' > invoice_sms_manager/android/gradle/wrapper/gradle-wrapper.properties
-          distributionBase=GRADLE_USER_HOME
-          distributionPath=wrapper/dists
-          zipStoreBase=GRADLE_USER_HOME
-          zipStorePath=wrapper/dists
-          distributionUrl=https\://services.gradle.org/distributions/gradle-8.4-all.zip
-          EOF
-
-      - name: Get Dependencies
+      - name: Get Flutter Dependencies
         working-directory: ./invoice_sms_manager
         run: flutter pub get
-
-      - name: Auto-Fix Legacy Packages Namespace
-        run: |
-          cat << 'EOF' > fix_namespace.py
-          import os, re
-          pub_cache = os.path.expanduser('~/.pub-cache')
-          if os.path.exists(pub_cache):
-              for root, dirs, files in os.walk(pub_cache):
-                  if 'build.gradle' in files:
-                      gradle_path = os.path.join(root, 'build.gradle')
-                      try:
-                          with open(gradle_path, 'r', encoding='utf-8', errors='ignore') as f:
-                              content = f.read()
-                          if 'com.android.library' in content and 'namespace' not in content:
-                              pkg_name = None
-                              for m_dir in [root, os.path.join(root, 'src', 'main'), os.path.join(root, '..', 'src', 'main')]:
-                                  m_path = os.path.join(m_dir, 'AndroidManifest.xml')
-                                  if os.path.exists(m_path):
-                                      with open(m_path, 'r', encoding='utf-8', errors='ignore') as mf:
-                                          match = re.search(r'package=["\']([^"\']+)["\']', mf.read())
-                                          if match:
-                                              pkg_name = match.group(1)
-                                              break
-                              if not pkg_name:
-                                  folder_name = os.path.basename(os.path.abspath(os.path.join(root, '..')))
-                                  pkg_name = 'com.autofix.' + re.sub(r'[^a-zA-Z0-9_]', '_', folder_name)
-                              
-                              new_content = re.sub(r'(android\s*\{)', r'\1\n    namespace "' + pkg_name + '"', content, count=1)
-                              with open(gradle_path, 'w', encoding='utf-8') as f:
-                                  f.write(new_content)
-                              print(f'Fixed {gradle_path} with namespace {pkg_name}')
-                      except Exception as e:
-                          print(f'Error processing {gradle_path}: {e}')
-          EOF
-          python3 fix_namespace.py
 
       - name: Build APK Release
         working-directory: ./invoice_sms_manager
