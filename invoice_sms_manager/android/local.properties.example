@@ -1,0 +1,8 @@
+# Copy this file to `local.properties` (same directory) and fill in your
+# local Flutter SDK / Android SDK paths. `local.properties` itself is
+# git-ignored since paths differ per machine.
+
+sdk.dir=/path/to/your/Android/sdk
+flutter.sdk=/path/to/your/flutter
+flutter.versionName=1.0.0
+flutter.versionCode=1
