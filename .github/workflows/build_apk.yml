@@ -19,10 +19,10 @@ jobs:
           distribution: 'zulu'
           java-version: '17'
 
-      - name: Set up Flutter (3.19.6 - Stable AGP 8 Compatibility)
+      - name: Set up Flutter (3.24.0)
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.19.6'
+          flutter-version: '3.24.0'
           channel: 'stable'
 
       - name: Create Gradle Wrapper Directory & File
