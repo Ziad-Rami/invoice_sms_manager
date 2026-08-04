@@ -19,16 +19,22 @@ jobs:
           distribution: 'zulu'
           java-version: '17'
 
-      - name: Set up Gradle 8.4
-        uses: gradle/actions/setup-gradle@v3
-        with:
-          gradle-version: '8.4'
-
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.24.0'
           channel: 'stable'
+
+      - name: Create Gradle Wrapper Directory & File
+        run: |
+          mkdir -p invoice_sms_manager/android/gradle/wrapper
+          cat << 'EOF' > invoice_sms_manager/android/gradle/wrapper/gradle-wrapper.properties
+          distributionBase=GRADLE_USER_HOME
+          distributionPath=wrapper/dists
+          zipStoreBase=GRADLE_USER_HOME
+          zipStorePath=wrapper/dists
+          distributionUrl=https\://services.gradle.org/distributions/gradle-8.4-all.zip
+          EOF
 
       - name: Get Dependencies
         working-directory: ./invoice_sms_manager
